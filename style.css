@@ -182,3 +182,6 @@ nav .accl{font-weight:700;color:var(--brand)}.acc{max-width:760px}.accf{display:
 .gcell{display:flex;flex-direction:column;gap:4px}.gdet{margin:0 0 6px 8px}.gdet summary{cursor:pointer;font-weight:600;color:var(--brand);padding:6px 0;min-height:32px}.gdet h3{font-size:17px;margin:10px 0 4px}
 #g-mine .ing li{align-items:center;flex-wrap:wrap}.glist .btns,.gen>div>.btns{margin:12px 0}
 @media print{.gdet{display:block}.gdet>*{display:block}}
+
+.fs-app-box{margin:18px 0;padding:14px 16px;border-radius:12px;background:#F5EFE6;border-left:5px solid #C45A44}.fs-app-box p{margin:0 0 10px;font-weight:600}
+.fs-app-box .stores{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fs-app-box .stores a{min-height:44px;display:inline-flex;align-items:center}
