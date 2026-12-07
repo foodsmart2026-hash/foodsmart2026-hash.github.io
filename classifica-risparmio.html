@@ -20,7 +20,8 @@ gtag('js', new Date());gtag('config', 'G-3ZD6MQK9TF');</script>
 const r=await fetch("https://foodsmart-app.emergent.host/api/ranking?lang=it");if(!r.ok)throw 0;const d=await r.json();if(!d.items.length)throw 0;
 H.textContent="Classifica Risparmio"+' · '+d.month;L.innerHTML='';const fmt=(n)=>n.toFixed(2).replace(".",",")+" €";
 for(const it of d.items){const a=document.createElement(it.site_url?'a':'div');a.className='card art rk';if(it.site_url)a.href=it.site_url;
-const im=document.createElement('img');im.loading='lazy';im.alt=it.title;im.src="https://foodsmart-app.emergent.host/api"+'/files/'+it.image_path+'?w=480';
+const im=document.createElement('img');im.loading='lazy';im.alt=it.title;const sm=(it.site_url||'').match(/(?:ricetta|en-recipe)-(.+)\.html$/);
+if(!sm)continue;im.src='foto-'+sm[1]+'.jpg';
 const n=document.createElement('span');n.className='ct';n.textContent='#'+it.rank+(it.cost?' · '+fmt(it.cost)+' '+"per porzione":'');
 const b=document.createElement('b');b.textContent=it.title;a.append(im,n,b);L.append(a);}
 }catch(e){L.textContent="La classifica non \u00e8 disponibile in questo momento.";}})();</script></main>
