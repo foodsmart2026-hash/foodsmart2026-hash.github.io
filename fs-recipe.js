@@ -60,7 +60,8 @@
       minus.onclick = function () { if (n > 1) { n--; update(); } };
       plus.onclick = function () { if (n < 20) { n++; update(); } };
       box.appendChild(el("span", null, t.p)); box.appendChild(minus); box.appendChild(out); box.appendChild(plus);
-      ul.parentNode.insertBefore(box, ul);
+      var slot = root.querySelector(".fs-serv-slot");  // block «Calcolatore porzioni» of the GrapesJS model, wherever it is placed
+      if (slot) { slot.textContent = ""; slot.appendChild(box); } else ul.parentNode.insertBefore(box, ul);
     }
     var row = el("p", "share"); row.appendChild(wa);
     var meta = root.querySelector(":scope > .tags") || root.querySelector(".lead") || root.querySelector(".meta");
