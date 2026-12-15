@@ -11,7 +11,8 @@
   var P = location.pathname;
   var page = /^\/(index\.html|en\.html|en\/(index\.html)?)?$/.test(P) ? "home" : /magazine\.html$/.test(P) ? "magazine"
     : /(\/ricette\.html|\/en-recipes\.html|\/ricette\/(index\.html)?|\/en\/recipes\/(index\.html)?)$/.test(P) ? "recipes_list"
-    : /(\/ricetta-[^/]+\.html|\/en-recipe-[^/]+\.html|\/ricette\/[^/]+\.html|\/en\/recipes\/[^/]+\.html)$/.test(P) ? "recipe" : null;
+    : /(\/ricetta-[^/]+\.html|\/en-recipe-[^/]+\.html|\/ricette\/[^/]+\.html|\/en\/recipes\/[^/]+\.html)$/.test(P) ? "recipe"
+    : /(\/articolo-[^/]+\.html|\/en\/article-[^/]+\.html)$/.test(P) ? "article" : null;
   var css = document.createElement("style");
   css.textContent = ".fs-aff-box{margin:24px auto;text-align:center;font-family:Quicksand,system-ui,sans-serif;clear:both}" +
     ".fs-aff-box .lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8278;margin-bottom:4px}" +
@@ -112,7 +113,8 @@
   }
   function run(items, ok) {
     var groups = {};
-    items.forEach(function (b) { if (!ok && !b.image && !b.image_mobile) return; /* Awin-only banner: nothing without consent */ if ((b.devices || {})[dev()] === false) return; if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
+    items.forEach(function (b) { if (!ok && !b.image && !b.image_mobile) return; /* Awin-only banner: nothing without consent */ if ((b.devices || {})[dev()] === false) return;
+      if (b.paths && b.paths.length && !b.paths.some(function (x) { return P === "/" + x || P.slice(-(x.length + 1)) === "/" + x; })) return; // only on the chosen pages (e.g. one article) if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
       var k = b.where + "|" + (b.selector || ""); (groups[k] = groups[k] || []).push(b); });
     Object.keys(groups).forEach(function (k) { var b = pick(groups[k]); // rotation: one banner drawn by weight per position and page view
       if (b.where === "grid") return grid(b, ok);
