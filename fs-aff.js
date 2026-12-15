@@ -20,17 +20,47 @@
     ".fs-aff-grid{grid-column:1/-1;width:100%}.fs-aff-side{position:absolute;margin:0;z-index:1}.fs-aff:empty{display:none}";
   document.head.appendChild(css);
 
+  // Food Smart cookie window: used ONLY while Google's consent window is not active on the site (AdSense site not yet
+  // «Ready»: iframe «googlefcInactive», or no __tcfapi). Choice kept 12 months in localStorage «fs_ads_consent».
+  var KEY = "fs_ads_consent", own = { cbs: [] };
+  function ownGet() { try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && Date.now() - v.t < 365 * 864e5 ? v.v : null; } catch (e) { return null; } }
+  function ownSet(v) { try { localStorage.setItem(KEY, JSON.stringify({ v: v, t: Date.now() })); } catch (e) {} own.cbs.forEach(function (f) { f(v === "y"); }); }
+  function gInactive() { return !window.__tcfapi || !!document.querySelector('iframe[name="googlefcInactive"]'); }
+  function ownOpen() {
+    var old = document.getElementById("fs-ck"); if (old) old.remove();
+    var it = LANG === "it", pv = document.querySelector('footer a[href*="privacy"]');
+    var d = document.createElement("div"); d.id = "fs-ck"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", it ? "Preferenze cookie" : "Cookie preferences");
+    d.innerHTML = '<p><b>' + (it ? "Cookie e pubblicità" : "Cookies and advertising") + '</b><br>' + (it
+      ? "Food Smart mostra banner di partner affiliati (Awin) che usano cookie per contare visualizzazioni, clic e acquisti. Il sito funziona allo stesso modo anche se rifiuti. Puoi cambiare idea quando vuoi da «Preferenze cookie» in fondo alla pagina."
+      : "Food Smart shows banners from affiliate partners (Awin) that use cookies to count views, clicks and purchases. The site works the same if you decline. You can change your mind at any time from «Cookie preferences» at the bottom of the page.") +
+      (pv ? ' <a href="' + pv.getAttribute("href") + '">' + (it ? "Informativa privacy" : "Privacy policy") + '</a>' : "") + '</p>' +
+      '<div><button type="button" data-v="n">' + (it ? "Rifiuta" : "Decline") + '</button><button type="button" data-v="y">' + (it ? "Accetta" : "Accept") + '</button></div>';
+    d.addEventListener("click", function (e) { var v = e.target.getAttribute && e.target.getAttribute("data-v"); if (v) { d.remove(); ownSet(v); } });
+    document.body.appendChild(d); d.querySelector("button").focus();
+  }
+  css.textContent += "#fs-ck{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;z-index:2147483000;background:#FFFDF9;color:#3D3630;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.22);padding:20px;font-family:Quicksand,system-ui,sans-serif;font-size:15px;line-height:1.5}" +
+    "#fs-ck p{margin:0 0 16px}#fs-ck a{color:#B5462F}#fs-ck div{display:flex;gap:12px}#fs-ck button{flex:1;min-height:48px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:2px solid #B5462F}" +
+    "#fs-ck button[data-v=n]{background:#fff;color:#B5462F}#fs-ck button[data-v=y]{background:#B5462F;color:#fff}";
+  window.fsCookiePrefs = function () {
+    if (!gInactive() && window.googlefc && window.googlefc.showRevocationMessage) {
+      window.googlefc.showRevocationMessage();
+      setTimeout(function () { var r = document.querySelector(".fc-consent-root"); if (!r || !r.offsetHeight) ownOpen(); }, 3000);
+    } else ownOpen();
+  };
+
   function consent(cb) {
     // called once with the answer; if it was «no» (or no answer within 5 s) and consent is given later in the same visit,
     // called once more with «yes» (banners appear without reloading the page)
-    var state = null, t = setTimeout(function () { fin(false); }, 5000);
+    var state = null, t = setTimeout(function () {
+      if (!gInactive()) return fin(false); // Google window active, the visitor has not answered yet
+      own.cbs.push(fin); var v = ownGet(); if (v) fin(v === "y"); else { fin(false); ownOpen(); } }, 5000);
     function fin(v) { if (state === true || (state === false && !v)) return; state = v; clearTimeout(t); cb(v); }
     function ask() { try { window.__tcfapi("addEventListener", 2, function (d, ok) {
       if (!ok || !d) return;
       if (d.gdprApplies === false) return fin(true); // outside the GDPR area the CMP gives no eventStatus: no consent needed
       if (d.eventStatus !== "tcloaded" && d.eventStatus !== "useractioncomplete") return;
-      var p = (d.purpose && d.purpose.consents) || {}; fin(!!(p[1] && p[4])); }); } catch (e) { fin(false); } }
-    if (window.__tcfapi) ask(); else { var n = 0, i = setInterval(function () { if (window.__tcfapi) { clearInterval(i); ask(); } else if (++n > 40) { clearInterval(i); fin(false); } }, 100); }
+      var p = (d.purpose && d.purpose.consents) || {}; fin(!!(p[1] && p[4])); }); } catch (e) {} }
+    if (window.__tcfapi) ask(); else { var n = 0, i = setInterval(function () { if (window.__tcfapi) { clearInterval(i); ask(); } else if (++n > 40) clearInterval(i); }, 100); }
   }
   function dev() { var w = window.innerWidth; return w < 640 ? "mobile" : w < 1024 ? "tablet" : "desktop"; }
   function src(b, ok) { if (ok && b.awin_image) return b.awin_image; var u = (dev() === "mobile" && b.image_mobile) || b.image; return u ? (/^https?:/.test(u) ? u : API + u) : null; }
@@ -82,7 +112,7 @@
   }
   function run(items, ok) {
     var groups = {};
-    items.forEach(function (b) { if (!ok && !b.image && !b.image_mobile) return; // Awin-only banner: nothing without consent if ((b.devices || {})[dev()] === false) return; if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
+    items.forEach(function (b) { if (!ok && !b.image && !b.image_mobile) return; /* Awin-only banner: nothing without consent */ if ((b.devices || {})[dev()] === false) return; if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
       var k = b.where + "|" + (b.selector || ""); (groups[k] = groups[k] || []).push(b); });
     Object.keys(groups).forEach(function (k) { var b = pick(groups[k]); // rotation: one banner drawn by weight per position and page view
       if (b.where === "grid") return grid(b, ok);
@@ -92,7 +122,7 @@
         if (b.where === "block") { t.innerHTML = ""; t.appendChild(el); } else if (b.where === "after") t.after(el); else t.before(el); }); });
   }
   var pages = [page, document.querySelector(".fs-aff[data-p]") ? "block" : null].filter(Boolean);
-  if (!pages.length) return;
+  if (!pages.length) { consent(function () {}); return; }
   consent(function (ok) {
     [].forEach.call(document.querySelectorAll(".fs-aff-box"), function (x) { x.remove(); }); // consent given later: redraw
     pages.forEach(function (pg) {
