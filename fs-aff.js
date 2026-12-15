@@ -21,11 +21,15 @@
   document.head.appendChild(css);
 
   function consent(cb) {
-    var done = false, t = setTimeout(function () { fin(false); }, 5000);
-    function fin(v) { if (!done) { done = true; clearTimeout(t); cb(v); } }
+    // called once with the answer; if it was «no» (or no answer within 5 s) and consent is given later in the same visit,
+    // called once more with «yes» (banners appear without reloading the page)
+    var state = null, t = setTimeout(function () { fin(false); }, 5000);
+    function fin(v) { if (state === true || (state === false && !v)) return; state = v; clearTimeout(t); cb(v); }
     function ask() { try { window.__tcfapi("addEventListener", 2, function (d, ok) {
-      if (!ok || !d || (d.eventStatus !== "tcloaded" && d.eventStatus !== "useractioncomplete")) return;
-      var p = (d.purpose && d.purpose.consents) || {}; fin(d.gdprApplies === false || !!(p[1] && p[4])); }); } catch (e) { fin(false); } }
+      if (!ok || !d) return;
+      if (d.gdprApplies === false) return fin(true); // outside the GDPR area the CMP gives no eventStatus: no consent needed
+      if (d.eventStatus !== "tcloaded" && d.eventStatus !== "useractioncomplete") return;
+      var p = (d.purpose && d.purpose.consents) || {}; fin(!!(p[1] && p[4])); }); } catch (e) { fin(false); } }
     if (window.__tcfapi) ask(); else { var n = 0, i = setInterval(function () { if (window.__tcfapi) { clearInterval(i); ask(); } else if (++n > 40) { clearInterval(i); fin(false); } }, 100); }
   }
   function dev() { var w = window.innerWidth; return w < 640 ? "mobile" : w < 1024 ? "tablet" : "desktop"; }
@@ -78,7 +82,7 @@
   }
   function run(items, ok) {
     var groups = {};
-    items.forEach(function (b) { if ((b.devices || {})[dev()] === false) return; if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
+    items.forEach(function (b) { if (!ok && !b.image && !b.image_mobile) return; // Awin-only banner: nothing without consent if ((b.devices || {})[dev()] === false) return; if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
       var k = b.where + "|" + (b.selector || ""); (groups[k] = groups[k] || []).push(b); });
     Object.keys(groups).forEach(function (k) { var b = pick(groups[k]); // rotation: one banner drawn by weight per position and page view
       if (b.where === "grid") return grid(b, ok);
@@ -90,6 +94,7 @@
   var pages = [page, document.querySelector(".fs-aff[data-p]") ? "block" : null].filter(Boolean);
   if (!pages.length) return;
   consent(function (ok) {
+    [].forEach.call(document.querySelectorAll(".fs-aff-box"), function (x) { x.remove(); }); // consent given later: redraw
     pages.forEach(function (pg) {
       fetch(API + "/public/aff/page?ch=web&lang=" + LANG + "&page=" + pg).then(function (r) { return r.ok ? r.json() : { items: [] }; })
         .then(function (d) { run(d.items || [], ok); }).catch(function () {});
