@@ -201,3 +201,4 @@ nav .accl{font-weight:700;color:var(--brand)}.acc{max-width:760px}.accf{display:
 .recipe-list.fs-l-scroll{scroll-behavior:smooth}
 @media (max-width:42rem){.fs-rubs{grid-template-columns:1fr}.fs-new{top:4px;left:4px;font-size:10px;padding:2px 6px}.food-site .recipe-list.fs-l-side,.recipe-list.fs-l-side{grid-template-columns:1fr}}
 .card.art img{object-position:center top}
+.brand-q{font:700 17px Quicksand,sans-serif;color:var(--ink);white-space:nowrap}@media (max-width:700px){.brand-q{font-size:14px}}
