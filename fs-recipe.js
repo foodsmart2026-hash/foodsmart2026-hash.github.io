@@ -71,3 +71,18 @@
   function init() { [].forEach.call(document.querySelectorAll("article.recipe[data-serv]"), window.fsRecipe); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* Homepage layout «Scorrimento automatico» (GrapesJS ⚙ Impaginazione): one card at a time, stops while touched / hovered */
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".fs-l-scroll").forEach(function (el) {
+    var hold = false;
+    ["mouseenter", "touchstart", "focusin"].forEach(function (e) { el.addEventListener(e, function () { hold = true; }, { passive: true }); });
+    ["mouseleave", "touchend", "focusout"].forEach(function (e) { el.addEventListener(e, function () { setTimeout(function () { hold = false; }, 4000); }, { passive: true }); });
+    setInterval(function () {
+      if (hold || !el.firstElementChild) return;
+      var step = el.firstElementChild.getBoundingClientRect().width + 13;
+      el.scrollLeft = el.scrollLeft + step >= el.scrollWidth - el.clientWidth + 2 ? 0 : el.scrollLeft + step;
+    }, 4000);
+  });
+})();
