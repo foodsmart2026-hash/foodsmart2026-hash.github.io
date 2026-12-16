@@ -114,7 +114,8 @@
   function run(items, ok) {
     var groups = {};
     items.forEach(function (b) { if (!ok && !b.image && !b.image_mobile) return; /* Awin-only banner: nothing without consent */ if ((b.devices || {})[dev()] === false) return;
-      if (b.paths && b.paths.length && !b.paths.some(function (x) { return P === "/" + x || P.slice(-(x.length + 1)) === "/" + x; })) return; // only on the chosen pages (e.g. one article) if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
+      if (b.paths && b.paths.length && !b.paths.some(function (x) { return P === "/" + x || P.slice(-(x.length + 1)) === "/" + x; })) return; /* only on the chosen pages (e.g. one article) */
+      if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
       var k = b.where + "|" + (b.selector || ""); (groups[k] = groups[k] || []).push(b); });
     Object.keys(groups).forEach(function (k) { var b = pick(groups[k]); // rotation: one banner drawn by weight per position and page view
       if (b.where === "grid") return grid(b, ok);
