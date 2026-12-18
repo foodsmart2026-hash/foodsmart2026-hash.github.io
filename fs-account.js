@@ -58,18 +58,21 @@
   }
 
   // ---- favourites (hearts with class "fav" and data-id)
-  var favIds = null;
-  function favs() { return favIds || (favIds = tok() ? api("/favorites/ids").catch(function () { return []; }) : Promise.resolve([])); }
+  var favIds = null, FK = "fs_favs";  // without account the favourites stay on this device (no sign-in required)
+  function localFav() { try { return JSON.parse(localStorage.getItem(FK) || "[]"); } catch (e) { return []; } }
+  function favs() { return favIds || (favIds = tok() ? api("/favorites/ids").catch(function () { return []; }) : Promise.resolve(localFav())); }
   function heart(b) {
     if (b.dataset.ready) return; b.dataset.ready = "1";
     favs().then(function (ids) { set(ids.indexOf(b.dataset.id) >= 0); });
     function set(on) { b.classList.toggle("on", on); b.textContent = on ? "♥" : "♡"; b.setAttribute("aria-pressed", on ? "true" : "false"); }
     b.addEventListener("click", function () {
-      if (!tok()) { location.href = L("acc") + "?next=" + encodeURIComponent(location.href); return; }
       var on = !b.classList.contains("on"); set(on);
+      if (!tok()) {
+        var l = localFav().filter(function (x) { return x !== b.dataset.id; }); if (on) l.unshift(b.dataset.id);
+        try { localStorage.setItem(FK, JSON.stringify(l.slice(0, 500))); } catch (e) { set(!on); } favIds = null; return;
+      }
       api("/favorites/" + encodeURIComponent(b.dataset.id), { method: on ? "POST" : "DELETE" }).catch(function () { set(!on); });
     });
-    b.title = tok() ? "" : T.need_login;
   }
   window.fsFav = function (root) { [].forEach.call((root || document).querySelectorAll(".fav[data-id]"), heart); };
 

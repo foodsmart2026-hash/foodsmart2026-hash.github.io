@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.emergent.foodsmartapp.l9zr2v",
+      "sha256_cert_fingerprints": [
+        "CF:14:54:DB:4B:B6:97:BD:C8:95:44:19:AC:25:BD:C5:D2:74:6F:D8:83:A9:81:98:B6:D4:57:4E:2F:7D:AD:3F"
+      ]
+    }
+  }
+]

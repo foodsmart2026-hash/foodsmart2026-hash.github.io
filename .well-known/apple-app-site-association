@@ -1,0 +1,45 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "267DL342F9.com.emergent.foodsmartapp.l9zr2v"
+        ],
+        "components": [
+          {
+            "/": "/ricette.html",
+            "comment": "pagina"
+          },
+          {
+            "/": "/en-recipes.html",
+            "comment": "pagina"
+          },
+          {
+            "/": "/salva-euro.html",
+            "comment": "pagina"
+          },
+          {
+            "/": "/en-save-euro.html",
+            "comment": "pagina"
+          },
+          {
+            "/": "/natale.html",
+            "comment": "pagina"
+          },
+          {
+            "/": "/en-christmas.html",
+            "comment": "pagina"
+          },
+          {
+            "/": "/ricetta-*",
+            "comment": "ricetta"
+          },
+          {
+            "/": "/en-recipe-*",
+            "comment": "ricetta"
+          }
+        ]
+      }
+    ]
+  }
+}

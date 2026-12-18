@@ -32,8 +32,8 @@
     }
     return out + q.slice(last);
   }
-  var TX = { it: { p: "Porzioni", wa: "Condividi su WhatsApp", ing: "Ingredienti per {n} persone:", less: "Meno porzioni", more: "Più porzioni" },
-             en: { p: "Servings", wa: "Share on WhatsApp", ing: "Ingredients for {n} people:", less: "Fewer servings", more: "More servings" } };
+  var TX = { it: { p: "Porzioni", wa: "Condividi su WhatsApp", ing: "Ingredienti per {n} persone:", ing1: "Ingredienti per 1 persona:", s: "porzioni", s1: "porzione", less: "Meno porzioni", more: "Più porzioni" },
+             en: { p: "Servings", wa: "Share on WhatsApp", ing: "Ingredients for {n} people:", ing1: "Ingredients for 1 person:", s: "servings", s1: "serving", less: "Fewer servings", more: "More servings" } };
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   window.fsScaleQty = scale;
   window.fsRecipe = function (root) {
@@ -50,11 +50,14 @@
     function update() {
       out.textContent = n; minus.disabled = n <= 1; plus.disabled = n >= 20;
       bs.forEach(function (b) { b.textContent = scale(b.dataset.q, n / base, lang); });
+      var cb = root.querySelector(".r-cost[data-cpp]");
+      if (cb) { var tot = cb.querySelector(".fs-cost-tot"), cn = cb.querySelector(".fs-cost-n");
+        var v = (+cb.dataset.cpp * n).toFixed(2); if (tot) tot.textContent = lang === "en" ? "≈ €" + v : "≈ " + v.replace(".", ",") + " €"; if (cn) cn.textContent = "(" + n + " " + (n === 1 ? t.s1 : t.s) + ")"; }
       var lines = [].slice.call(ul.querySelectorAll("li")).map(function (li) {
         var s = li.querySelector("span"), b = li.querySelector("b");
         return "• " + (s ? s.textContent : "") + (b && b.textContent ? ": " + b.textContent : "");
       });
-      wa.href = "https://wa.me/?text=" + encodeURIComponent(title + "\n\n" + t.ing.replace("{n}", n) + "\n" + lines.join("\n") + "\n\n" + url);
+      wa.href = "https://wa.me/?text=" + encodeURIComponent(title + "\n\n" + (n === 1 ? t.ing1 : t.ing.replace("{n}", n)) + "\n" + lines.join("\n") + "\n\n" + url);
     }
     if (base) {
       minus.onclick = function () { if (n > 1) { n--; update(); } };
