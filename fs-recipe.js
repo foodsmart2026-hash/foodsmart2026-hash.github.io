@@ -16,10 +16,14 @@
     if (BIG.test(after)) return Math.round(v * 100) / 100;
     return Math.max(0.5, Math.round(v * 2) / 2);
   }
+  // weight of EACH piece ("4 (circa 150 g l'uno)", "4 filetti da 150 g"): only the number of pieces is scaled
+  var EACH = /\(\s*da\s*(circa\s*)?\d|l['’]\s?un[oa]\b|\bciascun[oa]?\b|\bcadaun[oa]\b|\bcad\.|\bognun[oa]\b|\beach\b|\bapiece\b|\bper pezzo\b|\bal pezzo\b|^\s*\d+(?:[.,]\d+)?\s*(?:[A-Za-zÀ-ÿ]+\s+)?(?:da|x|×)\s*(?:circa\s*)?\d/i;
   function scale(q, f, lang) {
     if (!q || f === 1) return q;
+    var each = EACH.test(q) && /\d\s*(kg|g|gr|grammi)\b/i.test(q);
     var out = "", last = 0, m; NUM.lastIndex = 0;
     while ((m = NUM.exec(q))) {
+      if (each && last > 0) break;
       var base = m[1] ? Number(m[1]) / Number(m[2]) : m[3] ? Number(m[3].replace(",", ".")) : 0.5;
       if (!base) continue;
       var after = q.slice(m.index + m[0].length), v = rnd(base * f, after);
