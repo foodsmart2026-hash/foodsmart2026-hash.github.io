@@ -12,7 +12,8 @@
   var page = /^\/(index\.html|en\.html|en\/(index\.html)?)?$/.test(P) ? "home" : /magazine\.html$/.test(P) ? "magazine"
     : /(\/ricette\.html|\/en-recipes\.html|\/ricette\/(index\.html)?|\/en\/recipes\/(index\.html)?)$/.test(P) ? "recipes_list"
     : /(\/ricetta-[^/]+\.html|\/en-recipe-[^/]+\.html|\/ricette\/[^/]+\.html|\/en\/recipes\/[^/]+\.html)$/.test(P) ? "recipe"
-    : /(\/articolo-[^/]+\.html|\/en\/article-[^/]+\.html)$/.test(P) ? "article" : null;
+    : /(\/articolo-[^/]+\.html|\/en[-/]article-[^/]+\.html)$/.test(P) ? "article"
+    : /(\/pagina-[^/]+\.html|\/en-page-[^/]+\.html|\/pagine\/[^/]+\.html|\/en\/pages\/[^/]+\.html)$/.test(P) && document.querySelector("article.fs-rub[data-rubrica]") ? "article" : null;
   var css = document.createElement("style");
   css.textContent = ".fs-aff-box{margin:24px auto;text-align:center;font-family:Quicksand,system-ui,sans-serif;clear:both}" +
     ".fs-aff-box .lab{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8278;margin-bottom:4px}" +
@@ -66,9 +67,16 @@
   function dev() { var w = window.innerWidth; return w < 640 ? "mobile" : w < 1024 ? "tablet" : "desktop"; }
   function src(b, ok) { if (ok && b.awin_image) return b.awin_image; var u = (dev() === "mobile" && b.image_mobile) || b.image; return u ? (/^https?:/.test(u) ? u : API + u) : null; }
   var seen = {};
+  // statistics «articolo per articolo»: online file name of a Magazine article / episode (en/pages/x.html is online en-page-x.html)
+  var ART = (function () { var f = P.split("/").pop() || "", en = /\/en\//.test(P);
+    if (/^(articolo|pagina|en-article|en-page)-[a-z0-9-]+\.html$/.test(f)) return f;
+    if (en && /^article-[a-z0-9-]+\.html$/.test(f)) return "en-" + f;
+    if (/\/pagine\/[a-z0-9-]+\.html$/.test(P)) return "pagina-" + f;
+    if (en && /\/pages\/[a-z0-9-]+\.html$/.test(P)) return "en-page-" + f;
+    return ""; })();
   function box(b, ok, cls) {
     var s = src(b, ok); if (!s) return null;
-    var q = "?ch=web&lang=" + LANG + "&p=" + encodeURIComponent(b.page + "_" + b.where);
+    var q = "?ch=web&lang=" + LANG + "&p=" + encodeURIComponent(b.page + "_" + b.where) + (ART ? "&a=" + encodeURIComponent(ART) : "");
     var el = document.createElement("div"); el.className = "fs-aff-box " + (cls || "");
     el.innerHTML = '<span class="lab"></span><a rel="sponsored noopener" target="_blank"><img alt=""></a>';
     el.querySelector(".lab").textContent = LANG === "en" ? "Advertisement" : "Pubblicità";
@@ -105,21 +113,32 @@
   function side(b, ok) { // left column only when the free space beside the content allows it (never squeezes the recipe)
     var art = document.querySelector(b.selector || "article.recipe"); if (!art) return;
     var el = null, w = b.width || 160, need = Math.max(w + 24, b.min_space || 0);
-    function place() { var r = art.getBoundingClientRect();
-      if (r.left < need) { if (el) { el.remove(); el = null; } return; }
+    var R = b.where === "sidebar_r";
+    function place() { var r = art.getBoundingClientRect(), free = R ? document.documentElement.clientWidth - r.right : r.left;
+      if (free < need) { if (el) { el.remove(); el = null; } return; }
       if (!el) { el = box(b, ok, "fs-aff-side"); if (!el) return; document.body.appendChild(el); }
-      el.style.left = (window.scrollX + r.left - w - 24) + "px"; el.style.top = (window.scrollY + r.top + 16) + "px"; el.style.width = w + "px"; }
+      el.style.left = (window.scrollX + (R ? r.right + 24 : r.left - w - 24)) + "px"; el.style.top = (window.scrollY + r.top + 16) + "px"; el.style.width = w + "px"; }
     place(); var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(place, 150); });
   }
+  function blocks(c) { // the pieces of an article, in reading order: same list as «Inserisci banner qui» in the admin preview
+    var Q = "p,img,figure,picture,ul,ol,table,h2,h3,h4,blockquote,video,iframe,hr";
+    return [].filter.call(c.querySelectorAll(Q), function (e) { for (var a = e.parentElement; a && a !== c; a = a.parentElement) if (a.matches(Q)) return false;
+      return e.tagName !== "P" || e.textContent.trim() || e.querySelector("img"); }); }
+  function point(b, ok) { var s = first(b.selector || ".art-body || .cms-page"), c = s && document.querySelector(s); if (!c) return;
+    var el = box(b, ok); if (!el) return; var m = /^(before|after):(\d+)$/.exec(b.at || ""), l = m ? blocks(c) : [], t = m && l[Math.min(l.length, +m[2]) - 1];
+    if (t) { if (m[1] === "after") t.after(el); else t.before(el); } else if (c.classList.contains("art-body")) c.after(el); else c.appendChild(el); }
+  function first(s) { var l = s.split("||"); for (var i = 0; i < l.length; i++) { var x = l[i].trim(); try { if (x && document.querySelector(x)) return x; } catch (e) {} } return null; }
   function run(items, ok) {
     var groups = {};
     items.forEach(function (b) { if (!ok && !b.image && !b.image_mobile) return; /* Awin-only banner: nothing without consent */ if ((b.devices || {})[dev()] === false) return;
       if (b.paths && b.paths.length && !b.paths.some(function (x) { return P === "/" + x || P.slice(-(x.length + 1)) === "/" + x; })) return; /* only on the chosen pages (e.g. one article) */
       if (b.cond && b.where !== "grid" && !document.querySelector(b.cond)) return;
-      var k = b.where + "|" + (b.selector || ""); (groups[k] = groups[k] || []).push(b); });
+      if (b.selector && b.where !== "block" && b.selector.indexOf("||") > 0) b = Object.assign({}, b, { selector: first(b.selector) || b.selector });
+      var k = b.where + "|" + (b.selector || "") + "|" + (b.at || ""); (groups[k] = groups[k] || []).push(b); });
     Object.keys(groups).forEach(function (k) { var b = pick(groups[k]); // rotation: one banner drawn by weight per position and page view
       if (b.where === "grid") return grid(b, ok);
-      if (b.where === "sidebar") return side(b, ok);
+      if (b.where === "sidebar" || b.where === "sidebar_r") return side(b, ok);
+      if (b.where === "pt") return point(b, ok);
       var els = b.where === "block" ? document.querySelectorAll('.fs-aff[data-p="' + (b.selector || "") + '"]') : [document.querySelector(b.selector)];
       [].forEach.call(els, function (t, i) { if (!t) return; var el = box(b, ok); if (!el) return; el.dataset.n = i;
         if (b.where === "block") { t.innerHTML = ""; t.appendChild(el); } else if (b.where === "after") t.after(el); else t.before(el); }); });
