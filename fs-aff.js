@@ -144,12 +144,24 @@
         if (b.where === "block") { t.innerHTML = ""; t.appendChild(el); } else if (b.where === "after") t.after(el); else t.before(el); }); });
   }
   // «Banner Awin» placed by hand in GrapesJS pages: their Awin images are requested only with consent, otherwise no box
+  // only the banners VISIBLE on this screen request their image (no double impression for the column / smartphone copies);
+  // checked again when the screen changes size. Without consent: no box; an empty side column disappears (the text widens)
+  var admOk = false, admT;
   function manual(ok) {
+    admOk = ok;
     [].forEach.call(document.querySelectorAll(".fs-adm"), function (b) {
-      var imgs = b.querySelectorAll("img[data-fs-src]"); if (!imgs.length) return;
-      if (ok) { [].forEach.call(imgs, function (i) { i.src = i.getAttribute("data-fs-src"); }); b.style.display = ""; } else b.style.display = "none";
+      var imgs = b.querySelectorAll("img[data-fs-src]"); if (!imgs.length && !b.querySelector("img[data-fs-done]")) return;
+      if (!ok) { b.style.display = "none"; return; }
+      b.style.display = "";
+      if (b.offsetParent === null && getComputedStyle(b).position !== "fixed") return;  // hidden on this device: nothing requested
+      [].forEach.call(imgs, function (i) { i.src = i.getAttribute("data-fs-src"); i.removeAttribute("data-fs-src"); i.setAttribute("data-fs-done", "1"); });
+    });
+    [].forEach.call(document.querySelectorAll(".fs-rail"), function (r) {
+      var any = [].some.call(r.querySelectorAll(".fs-adm"), function (b) { return b.style.display !== "none"; });
+      r.style.display = any ? "" : "none";
     });
   }
+  window.addEventListener("resize", function () { clearTimeout(admT); admT = setTimeout(function () { if (admOk) manual(true); }, 300); });
   var pages = [page, document.querySelector(".fs-aff[data-p]") ? "block" : null].filter(Boolean);
   if (!pages.length) { consent(manual); return; }
   consent(function (ok) {
