@@ -143,9 +143,17 @@
       [].forEach.call(els, function (t, i) { if (!t) return; var el = box(b, ok); if (!el) return; el.dataset.n = i;
         if (b.where === "block") { t.innerHTML = ""; t.appendChild(el); } else if (b.where === "after") t.after(el); else t.before(el); }); });
   }
+  // «Banner Awin» placed by hand in GrapesJS pages: their Awin images are requested only with consent, otherwise no box
+  function manual(ok) {
+    [].forEach.call(document.querySelectorAll(".fs-adm"), function (b) {
+      var imgs = b.querySelectorAll("img[data-fs-src]"); if (!imgs.length) return;
+      if (ok) { [].forEach.call(imgs, function (i) { i.src = i.getAttribute("data-fs-src"); }); b.style.display = ""; } else b.style.display = "none";
+    });
+  }
   var pages = [page, document.querySelector(".fs-aff[data-p]") ? "block" : null].filter(Boolean);
-  if (!pages.length) { consent(function () {}); return; }
+  if (!pages.length) { consent(manual); return; }
   consent(function (ok) {
+    manual(ok);
     [].forEach.call(document.querySelectorAll(".fs-aff-box"), function (x) { x.remove(); }); // consent given later: redraw
     pages.forEach(function (pg) {
       fetch(API + "/public/aff/page?ch=web&lang=" + LANG + "&page=" + pg).then(function (r) { return r.ok ? r.json() : { items: [] }; })
