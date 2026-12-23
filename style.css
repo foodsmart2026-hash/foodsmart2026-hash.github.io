@@ -219,3 +219,15 @@ a.se-card:hover,a.se-card:focus-visible{box-shadow:0 8px 24px rgba(26,24,21,.12)
 
 .fs-adm{margin:24px auto;text-align:center;clear:both;max-width:100%}.fs-adm[data-align=left]{margin-left:0;text-align:left}.fs-adm[data-align=right]{margin-right:0;text-align:right}
 .fs-adm .fs-adm-l{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}.fs-adm a{display:inline-block;max-width:100%}.fs-adm img{max-width:100%;height:auto;vertical-align:middle;border-radius:0}
+/* Salva Euro example menus: editorial texts (GrapesJS «salva-euro-testi-…») */
+.se-ed{line-height:1.65}.se-ed h1{margin-bottom:6px}.se-ed .se-sub{font-size:clamp(17px,2.2vw,20px);color:var(--muted);margin:0 0 8px}
+.se-ed h2{margin:36px 0 12px}.se-ed h3{margin:20px 0 6px;font-size:18px}.se-ed p,.se-ed li{max-width:760px}.se-ed ul{padding-left:20px}.se-ed li{margin:8px 0}
+.se-cta{background:var(--bg2);border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:20px;padding:20px 22px;margin:28px 0}
+.se-cta h3{margin:0 0 8px;font-size:clamp(19px,2.6vw,23px)}.se-cta p{margin:0 0 12px;color:var(--muted)}.se-cta .se-cta-k{margin:0 0 4px;font-weight:700;color:var(--brand);font-size:14px}
+.se-cta .stores{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.se-cta .stores img{height:44px;width:auto}
+.se-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0}.se-tw table{border-collapse:collapse;width:100%;min-width:520px;background:#fff;border-radius:14px;overflow:hidden}
+.se-tw th,.se-tw td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}.se-tw th{background:var(--bg2);font-size:14px}
+.se-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 20px;list-style:none;padding:0!important}.se-more li{margin:0}
+.se-read{color:var(--muted)}.se-ed .gmeal h2{margin-top:28px}
+@media (max-width:600px){.se-cta{padding:16px}.se-ed h2{margin-top:28px}}
+@media (max-width:600px){.se-tw table{min-width:0}.se-tw thead{display:none}.se-tw tr{display:block;border-bottom:1px solid var(--line);padding:10px 12px}.se-tw td{display:block;border:0;padding:2px 0}.se-tw td:nth-child(1){font-weight:700}.se-tw td:nth-child(2)::before{content:"→ "}.se-tw td:nth-child(3){color:var(--muted);font-size:14px}}
